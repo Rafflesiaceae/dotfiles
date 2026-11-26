@@ -34,5 +34,19 @@ fi
 export STEAM_COMPAT_DATA_PATH="$COMPATDATA"
 export STEAM_COMPAT_CLIENT_INSTALL_PATH="$STEAM_ROOT"
 
+# "runinprefix" skips Proton's prefix setup (default_pfx copy, font
+# symlinks, DXVK etc.), so on an uninitialized prefix wine would create a
+# bare one without e.g. arial.ttf. Proton writes "version" once setup is
+# done, so use "run" until that file exists.
+if [ ! -f "${COMPATDATA}/version" ]; then
+    # A bare prefix left behind by an earlier "runinprefix" launch would
+    # be partially overwritten by Proton's setup, so move it out of the way.
+    if [ -d "${COMPATDATA}/pfx" ]; then
+        backup="${COMPATDATA}/pfx.bare.$(date +%s)"
+        echo "Moving uninitialized prefix to ${backup}" >&2
+        mv "${COMPATDATA}/pfx" "$backup"
+    fi
+    exec "$PROTON" run "$@"
+fi
+
 exec "$PROTON" runinprefix "$@"
-# exec "$PROTON" run "$@"
