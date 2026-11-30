@@ -2,6 +2,11 @@
 set -e
 
 STEAM_ROOT="${HOME}/.local/share/Steam"
+# Ubuntu's steam-installer package installs Steam under a different root.
+# os-release is sourced in a subshell so its variables don't leak into ours.
+if [ -r /etc/os-release ] && [ "$(. /etc/os-release && echo "$ID")" = "ubuntu" ]; then
+    STEAM_ROOT="${HOME}/.steam/debian-installation"
+fi
 COMPATDATA="${STEAM_ROOT}/steamapps/compatdata"
 
 if [ "$1" = "cd" ]; then
