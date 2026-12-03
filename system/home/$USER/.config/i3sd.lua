@@ -16,6 +16,7 @@ local color_bad_very = "#FF0000"
 local color_degraded = "#FDD102"
 local color_dim = "#99947B"
 local color_normal = "#F8F8F2"
+local color_good = "#A6E22E"
 
 local function color_gradient2(value, min, max, color_min, color_max)
     local function rgb(color)
