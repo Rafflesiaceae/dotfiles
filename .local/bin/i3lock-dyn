@@ -1,19 +1,49 @@
 #!/usr/bin/env bash
 set -eo pipefail
 
-# Get the current screen resolution
-# shellcheck disable=SC2063
-resolution=$(xrandr | grep '*' | awk '{print $1}')
-screen_width=$(echo "$resolution" | cut -d'x' -f1)
-screen_height=$(echo "$resolution" | cut -d'x' -f2)
+# Blurred screenshot used as lock background. Kept in the per-user runtime
+# dir (tmpfs, mode 0700) so the screen contents never hit the disk and are
+# not readable by other users.
+blurred="${XDG_RUNTIME_DIR:-/tmp}/i3lock-dyn.$$.png"
+trap 'rm -f "$blurred"' EXIT
 
-# Show image
-image="${HOME}/.lock.bg.1920.1200.png"
-echo "${screen_width}:${screen_height}"
-if [[ "$screen_width" == "3440" ]] && [[ "$screen_height" == "1440" ]]; then
-    image="${HOME}/.lock.bg.3440.1440.png"
+# Take a screenshot of the whole X root (covers all monitors) and blur it.
+# Downscaling before the gaussian blur and upscaling afterwards gives a very
+# heavy blur at a fraction of the cost of blurring at full resolution. The
+# PNG is written uncompressed since it is only read once by i3lock.
+blur_screen() {
+    maim --hidecursor --format bmp \
+        | ffmpeg -hide_banner -loglevel error -y \
+            -f image2pipe -c:v bmp -i - \
+            -vf "scale=iw/4:-1,gblur=sigma=8,scale=iw*4:-1:flags=bilinear,format=rgb24" \
+            -compression_level 0 -frames:v 1 "$blurred"
+}
+
+# Static fallback image, picked by the current screen resolution
+fallback_image() {
+    local resolution screen_width screen_height
+    # shellcheck disable=SC2063
+    resolution=$(xrandr | grep '*' | awk '{print $1}')
+    screen_width=$(echo "$resolution" | cut -d'x' -f1)
+    screen_height=$(echo "$resolution" | cut -d'x' -f2)
+
+    if [[ "$screen_width" == "3440" ]] && [[ "$screen_height" == "1440" ]]; then
+        echo "${HOME}/.lock.bg.3440.1440.png"
+    else
+        echo "${HOME}/.lock.bg.1920.1200.png"
+    fi
+}
+
+# Never fail to lock: if the blur pipeline fails, fall back to the static
+# image and finally to the plain i3lock background.
+if blur_screen && [[ -s "$blurred" ]]; then
+    image="$blurred"
+else
+    image=$(fallback_image)
 fi
 
+# i3lock loads the image before forking, so the EXIT trap may safely remove
+# the temporary file once i3lock returns.
 if [[ -e "$image" ]]; then
     i3lock -i "$image" -e -f
 else
