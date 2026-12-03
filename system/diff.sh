@@ -68,7 +68,7 @@ sudo_vimdiff() {
     # assert perms
     is_owned_by_root "$src" || die "$src doesnt belong to root"
 
-    (set -x; svimdiff "$src" "$target")
+    (set -x; DIFF_LABEL="$f -> $target" svimdiff "$src" "$target")
 }
 
 
@@ -123,13 +123,12 @@ while read -r f; do
         continue
     fi
 
-    sleep 1
-
-    # either sudoedit or normal vimdiff
+    # either sudoedit or normal vimdiff; both echo DIFF_LABEL on startup
+    # so the diffed paths are visible inside vim
     if ! $home_only && is_owned_by_root "$target"; then
         sudo_vimdiff
     else
-        (set -x; vimdiff "$f" "$target")
+        (set -x; DIFF_LABEL="$f -> $target" vimdiff '-cecho$DIFF_LABEL' "$f" "$target")
     fi
 } < /dev/tty
 done < <(find "$source_root" -type f)

@@ -1,3 +1,7 @@
 #!/bin/bash
-export EDITOR="nvim -d"
+# sudoedit only shows its temporary copies' names, so an optional
+# DIFF_LABEL env var is echoed on startup to show what is being diffed.
+# sudo splits EDITOR on whitespace without honoring quotes, hence the
+# space-free -c argument; vim expands $DIFF_LABEL itself (empty if unset).
+export EDITOR='nvim -d -cecho$DIFF_LABEL'
 sudoedit $*
