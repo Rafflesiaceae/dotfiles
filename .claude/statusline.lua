@@ -1,7 +1,7 @@
 #!/usr/bin/env lust
 -- Claude Code status line:
 -- dir | claude account | git branch | model | session cost [context] |
--- new session hint | lines changed | session id | session title
+-- new session hint | session id | session title
 --
 -- Reads the status JSON that Claude Code pipes in on stdin.
 
@@ -28,7 +28,6 @@ local DIR_COLOR    = C.CYAN
 local USER_COLOR   = C.MAGENTA  -- claude account
 local BRANCH_COLOR = C.GREEN
 local MODEL_COLOR  = C.DIM
-local DIFF_COLOR   = C.DIM
 local TITLE_COLOR  = C.WHITE
 local SID_COLOR    = C.DIM
 
@@ -135,8 +134,6 @@ local dir = get(data, "workspace.current_dir", get(data, "cwd", ""))
 local session_id = get(data, "session_id", "")
 local model = get(data, "model.display_name", "")
 local cost = tonumber(get(data, "cost.total_cost_usd", 0)) or 0
-local added = math.floor(tonumber(get(data, "cost.total_lines_added", 0)) or 0)
-local removed = math.floor(tonumber(get(data, "cost.total_lines_removed", 0)) or 0)
 
 local ctx_tokens =
   tonumber(get(data, "context_window.total_input_tokens", 0)) or 0
@@ -343,12 +340,6 @@ parts[#parts + 1] = cost_text .. " " .. ctx_text
 
 if hint then
   parts[#parts + 1] = hint
-end
-
-if added ~= 0 or removed ~= 0 then
-  parts[#parts + 1] = DIFF_COLOR ..
-    "+" .. added .. "/-" .. removed ..
-    C.RESET
 end
 
 -- Before the title: the id has a fixed width, while a long title is the
