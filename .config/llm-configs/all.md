@@ -60,3 +60,10 @@
           repeated screenshots after every change
 
 - always chmod +x scripts with a shebang
+
+- don't knowingly ship a downside: if you notice a side effect of your change
+  that is cheap to avoid, fix it; if it isn't, ask before committing
+
+- when asked to double check, review the change as if someone else wrote it:
+  look for what's wrong or missing, not for confirmation of your earlier claims,
+  and start with any trade-offs you mentioned yourself
