@@ -161,12 +161,43 @@ local function claude_account()
   return name
 end
 
+-- `multiclaude --promote` puts an account's token into the credentials
+-- file (and the profile above aside) and names the account in its
+-- promoted.json. That only counts while the credentials still hold the
+-- token (no refresh token), not once a real login has replaced it.
+local function promoted_account()
+  local function read_json(path)
+    local f = io.open(path, "r")
+    if not f then return nil end
+    local v = json.decode(f:read("*a") or "")
+    f:close()
+    return type(v) == "table" and v or nil
+  end
+
+  if not home or home == "" then return nil end
+  local state = os.getenv("XDG_STATE_HOME")
+  if not state or state == "" then state = home .. "/.local/state" end
+  local cfg_dir = os.getenv("CLAUDE_CONFIG_DIR")
+  if not cfg_dir or cfg_dir == "" then cfg_dir = home .. "/.claude" end
+
+  local promoted = read_json(state .. "/multiclaude/promoted.json")
+  local account = promoted and promoted.account
+  if type(account) ~= "string" or account == "" then return nil end
+  local creds = read_json(cfg_dir .. "/.credentials.json")
+  local oauth = creds and creds.claudeAiOauth
+  if type(oauth) ~= "table" or type(oauth.refreshToken) == "string" then
+    return nil
+  end
+  return account
+end
+
 -- multiclaude (~/workspace/multiclaude) exports the name of the account it
 -- started claude with. Its token login isn't what .claude.json describes,
--- so that name wins; a claude started without multiclaude doesn't have it.
+-- so that name wins; a claude started without multiclaude doesn't have it,
+-- but may run with an account multiclaude promoted.
 local multiclaude_account = os.getenv("MULTICLAUDE_ACCOUNT")
 local user = multiclaude_account ~= nil and multiclaude_account ~= ""
-  and multiclaude_account or claude_account()
+  and multiclaude_account or promoted_account() or claude_account()
 
 -- Text of a user prompt entry: content is either a string or a list of
 -- blocks of which only the text blocks matter.
