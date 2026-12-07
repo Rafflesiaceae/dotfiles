@@ -161,7 +161,12 @@ local function claude_account()
   return name
 end
 
-local user = claude_account()
+-- multiclaude (~/workspace/multiclaude) exports the name of the account it
+-- started claude with. Its token login isn't what .claude.json describes,
+-- so that name wins; a claude started without multiclaude doesn't have it.
+local multiclaude_account = os.getenv("MULTICLAUDE_ACCOUNT")
+local user = multiclaude_account ~= nil and multiclaude_account ~= ""
+  and multiclaude_account or claude_account()
 
 -- Text of a user prompt entry: content is either a string or a list of
 -- blocks of which only the text blocks matter.
