@@ -67,3 +67,7 @@
 - when asked to double check, review the change as if someone else wrote it:
   look for what's wrong or missing, not for confirmation of your earlier claims,
   and start with any trade-offs you mentioned yourself
+
+- be wary of creating unnecessary directory depths - prefer to keep directory
+  structures flat and strongly consider alphabetical naming of files where
+  appropiate instead - also prefer `kebab-casing` where possible
