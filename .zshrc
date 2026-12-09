@@ -7,7 +7,7 @@ function cdgit() {
 
 ## basic
 bindkey -e # emacs default binds
-REPORTTIME=5 # show time if command takes longer than 5 seconds
+# REPORTTIME=5 # show time if command takes longer than 5 seconds
 
 fpath=("$HOME/.zsh" $fpath)
 
