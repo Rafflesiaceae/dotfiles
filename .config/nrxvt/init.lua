@@ -4,6 +4,7 @@ opt.font = "xft:Consolas:size=11,xft:Fixed:size=11,xft:Nimbus Sans:size 11,xft:S
 -- Keep 50,000 lines of scrollback and disable X input methods.
 opt.saveLines = 50000
 opt.skipXIM = true
+opt.scrollTtyTyping = false
 
 -- The Print key writes the terminal contents to a fresh file.
 opt["print-pipe"] = [[cat > $(mktemp $HOME/urxvt.XXXXXX)]]
