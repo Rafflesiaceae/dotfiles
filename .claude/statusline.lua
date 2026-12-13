@@ -35,9 +35,9 @@ local SEP = " " .. C.DIM .. "|" .. C.RESET .. " "
 -- Session cost in USD: white until the first threshold is crossed.
 local COST_FORMAT = "%.2f"
 local COST_LEVELS = {
-  { at = 20, color = C.RED    },
-  { at = 10, color = C.ORANGE },
-  { at =  3, color = C.YELLOW },
+  { at = 30, color = C.RED    },
+  { at = 15, color = C.ORANGE },
+  { at =  5, color = C.YELLOW },
   { at =  0, color = C.WHITE  },
 }
 
