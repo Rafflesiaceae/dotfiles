@@ -65,6 +65,28 @@ fi
 
 cdd() { cd "$(dirname "$1")"; }
 
+# `cd` that also accepts a path to a file and then changes into the file's
+# parent directory (e.g. `cd src/main.go` -> `cd src`). Only the last
+# argument is inspected, so options like `cd -P <file>` keep working.
+# Everything else is passed through to the builtin unchanged.
+cd() {
+    local last
+    local -a lead
+    for last; do :; done # portable way to grab the last argument
+    if [ $# -gt 0 ] && [ -e "$last" ] && [ ! -d "$last" ]; then
+        # Keep all leading arguments (options) and swap the file for its dir.
+        # An array is used since "${@:1:0}" yields an empty word in zsh.
+        lead=()
+        while [ $# -gt 1 ]; do
+            lead+=("$1")
+            shift
+        done
+        builtin cd "${lead[@]}" "$(dirname -- "$last")"
+    else
+        builtin cd "$@"
+    fi
+}
+
 f() {
     search=$1
     shift
