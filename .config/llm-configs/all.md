@@ -51,8 +51,7 @@
       end up uploaded.
 
 - minimize screenshot/image-based verification:
-    - prefer programmatic verification (tests, DOM inspection, logs, assertions)
-      whenever possible
+    - prefer programmatic verification whenever possible
     - use screenshots only when visual correctness cannot be adequately verified
       programmatically and then:
         - crop to the relevant region and avoid redundant captures
@@ -71,3 +70,6 @@
 - be wary of creating unnecessary directory depths - prefer to keep directory
   structures flat and strongly consider alphabetical naming of files where
   appropiate instead - also prefer `kebab-casing` where possible
+
+- if you reference a PR, always put a full URL at the very end of the response
+  for it
