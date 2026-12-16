@@ -103,6 +103,7 @@ sources = {
     "./.local/bin/bkm": "",
     "./.local/bin/blank-screen": "",
     "./.local/bin/build": "",
+    "./.local/bin/c": "",
     "./.local/bin/cb": "",
     "./.local/bin/cb-img": "",
     "./.local/bin/cb-img-jpg": "",
